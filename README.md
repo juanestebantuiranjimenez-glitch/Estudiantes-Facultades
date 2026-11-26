@@ -175,8 +175,6 @@ Las pruebas usan `mongodb-memory-server`, que descarga un MongoDB temporal la pr
 | `POST` | `/facultades/:id/estudiantes` | **Agrega 1 estudiante embebido** | `201`, `400`, `404` |
 | `PUT` | `/facultades/:id/estudiantes/:estudianteId` | Actualiza un estudiante embebido | `200`, `400`, `404` |
 | `DELETE` | `/facultades/:id/estudiantes/:estudianteId` | Elimina un estudiante embebido | `204`, `400`, `404` |
-| `POST` | `/courses/:id/estudiantes` | Alias en español para agregar 1 estudiante embebido | `201`, `400`, `404` |
-| `POST` | `/courses/:id/students` | Alias de compatibilidad con el enunciado original | `201`, `400`, `404` |
 
 ### Paginación
 
@@ -456,10 +454,4 @@ Estudiantes-Facultades/
 
 ---
 
-## 7. Notas
 
-- Todos los archivos del proyecto usan la extensión `.js` y el sistema de módulos **CommonJS** (`require` / `module.exports`).
-- El endpoint `POST /courses/:ID/estudiantes` es un alias de `POST /facultades/:ID/estudiantes`. También se conserva `POST /courses/:ID/students` por compatibilidad con el enunciado original.
-- Los estudiantes se guardan dentro del documento de la facultad (relación 1:N con documentos embebidos).
-- `PUT /facultades/:id` actualiza los datos de la facultad; si se envía `estudiantes`, reemplaza la lista completa.
-- Para borrar todo y empezar de nuevo: `npm run seed -- --reset`.
