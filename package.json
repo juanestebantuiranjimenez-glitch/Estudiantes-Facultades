@@ -1,0 +1,33 @@
+{
+  "name": "estudiantes-facultades-api",
+  "version": "1.0.0",
+  "description": "API REST de facultades con estudiantes embebidos (relación 1:N), MongoDB, Express y paginación.",
+  "main": "src/server.cjs",
+  "scripts": {
+    "start": "node src/server.cjs",
+    "dev": "node --watch src/server.cjs",
+    "seed": "node src/seed.cjs",
+    "test": "node --test test/*.test.cjs"
+  },
+  "keywords": [
+    "node",
+    "express",
+    "mongodb",
+    "mongoose",
+    "crud",
+    "paginacion"
+  ],
+  "author": "Juan Esteban Tuirán Jiménez",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "express": "^4.21.2",
+    "mongoose": "^8.24.11"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^10.4.3"
+  }
+}
