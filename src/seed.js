@@ -1,14 +1,14 @@
 require("dotenv").config();
 
-const Faculty = require("./models/faculty.cjs");
-const { connectDB, disconnectDB } = require("./db.cjs");
+const Facultad = require("./models/facultad.js");
+const { connectDB, disconnectDB } = require("./db.js");
 
-const seedFaculties = [
+const facultadesEjemplo = [
   {
     name: "Facultad de Ingeniería",
     code: "ING",
     dean: "María José Peña",
-    students: [
+    estudiantes: [
       {
         name: "Andrés Ñúñez",
         document: "10000001",
@@ -27,7 +27,7 @@ const seedFaculties = [
     name: "Facultad de Ciencias de la Educación",
     code: "EDU",
     dean: "José Ángel Muñoz",
-    students: [
+    estudiantes: [
       {
         name: "Luisa Fernanda Gómez",
         document: "10000003",
@@ -40,7 +40,7 @@ const seedFaculties = [
     name: "Facultad de Ciencias de la Salud",
     code: "SAL",
     dean: "Camila Ospina",
-    students: [
+    estudiantes: [
       {
         name: "Nicolás Peña",
         document: "10000004",
@@ -53,7 +53,7 @@ const seedFaculties = [
     name: "Facultad de Derecho",
     code: "DER",
     dean: "Juan Esteban Tuirán Jiménez",
-    students: [
+    estudiantes: [
       {
         name: "Valentina Muñoz",
         document: "10000005",
@@ -66,7 +66,7 @@ const seedFaculties = [
     name: "Facultad de Artes",
     code: "ART",
     dean: "Ana María Córdoba",
-    students: [],
+    estudiantes: [],
   },
 ];
 
@@ -75,7 +75,7 @@ async function main() {
 
   await connectDB();
 
-  const total = await Faculty.countDocuments();
+  const total = await Facultad.countDocuments();
 
   if (total > 0 && !reset) {
     console.log(`La base de datos ya tiene ${total} facultades.`);
@@ -85,14 +85,14 @@ async function main() {
   }
 
   if (reset) {
-    await Faculty.deleteMany({});
+    await Facultad.deleteMany({});
     console.log("Colección de facultades vaciada.");
   }
 
-  const created = await Faculty.insertMany(seedFaculties);
+  const creadas = await Facultad.insertMany(facultadesEjemplo);
 
-  console.log(`Se cargaron ${created.length} facultades de ejemplo.`);
-  console.log(`Estudiantes embebidos: ${created.reduce((sum, f) => sum + f.students.length, 0)}.`);
+  console.log(`Se cargaron ${creadas.length} facultades de ejemplo.`);
+  console.log(`Estudiantes embebidos: ${creadas.reduce((sum, f) => sum + f.estudiantes.length, 0)}.`);
 }
 
 main()

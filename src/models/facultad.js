@@ -9,21 +9,21 @@ function transform(doc, ret) {
   delete ret.__v;
 
   // Los estudiantes son subdocumentos: también exponemos "id" y ocultamos "_id".
-  if (Array.isArray(ret.students)) {
-    ret.students = ret.students.map((student) => {
-      if (student._id) {
-        student.id = student._id.toString();
-        delete student._id;
+  if (Array.isArray(ret.estudiantes)) {
+    ret.estudiantes = ret.estudiantes.map((estudiante) => {
+      if (estudiante._id) {
+        estudiante.id = estudiante._id.toString();
+        delete estudiante._id;
       }
-      delete student.__v;
-      return student;
+      delete estudiante.__v;
+      return estudiante;
     });
   }
 
   return ret;
 }
 
-const studentSchema = new mongoose.Schema(
+const estudianteSchema = new mongoose.Schema(
   {
     name: {
       type: String,
@@ -55,7 +55,7 @@ const studentSchema = new mongoose.Schema(
   },
 );
 
-const facultySchema = new mongoose.Schema(
+const facultadSchema = new mongoose.Schema(
   {
     name: {
       type: String,
@@ -75,8 +75,8 @@ const facultySchema = new mongoose.Schema(
       trim: true,
     },
     // Relación 1:N: los estudiantes viven dentro de la facultad.
-    students: {
-      type: [studentSchema],
+    estudiantes: {
+      type: [estudianteSchema],
       default: [],
     },
   },
@@ -88,4 +88,5 @@ const facultySchema = new mongoose.Schema(
   },
 );
 
-module.exports = mongoose.model("Faculty", facultySchema);
+// La colección se llama "facultades" (el plural automático sería "facultads").
+module.exports = mongoose.model("Facultad", facultadSchema, "facultades");

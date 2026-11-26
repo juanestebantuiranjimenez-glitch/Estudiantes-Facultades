@@ -11,7 +11,7 @@ API REST hecha con **Node.js, Express y MongoDB (Mongoose)** para manejar una re
 
 ## 1. Modelo de datos (1:N)
 
-Cada documento de la colección `faculties` contiene un arreglo `students`:
+Cada documento de la colección `facultades` contiene un arreglo `estudiantes`:
 
 ```json
 {
@@ -19,7 +19,7 @@ Cada documento de la colección `faculties` contiene un arreglo `students`:
   "name": "Facultad de Ingeniería",
   "code": "ING",
   "dean": "María José Peña",
-  "students": [
+  "estudiantes": [
     {
       "id": "6b081209880b1dd52886c308",
       "name": "Andrés Ñúñez",
@@ -40,11 +40,11 @@ La API muestra `id` y nunca muestra `_id` ni `__v`.
 | `name` | texto | Obligatorio, 3 a 80 caracteres, letras con tildes y `ñ` |
 | `code` | texto | Obligatorio, 2 a 10 caracteres, único entre facultades |
 | `dean` | texto | Obligatorio, 3 a 80 caracteres, letras con tildes y `ñ` |
-| `students` | arreglo | Opcional al crear; por defecto `[]` |
-| `students[].name` | texto | Obligatorio, 3 a 80 caracteres, letras con tildes y `ñ` |
-| `students[].document` | texto | Obligatorio, entre 6 y 12 dígitos, único dentro de la facultad |
-| `students[].email` | texto | Obligatorio, formato de correo, único dentro de la facultad |
-| `students[].semester` | entero | Obligatorio, entre 1 y 12 |
+| `estudiantes` | arreglo | Opcional al crear; por defecto `[]` |
+| `estudiantes[].name` | texto | Obligatorio, 3 a 80 caracteres, letras con tildes y `ñ` |
+| `estudiantes[].document` | texto | Obligatorio, entre 6 y 12 dígitos, único dentro de la facultad |
+| `estudiantes[].email` | texto | Obligatorio, formato de correo, único dentro de la facultad |
+| `estudiantes[].semester` | entero | Obligatorio, entre 1 y 12 |
 
 ---
 
@@ -165,21 +165,22 @@ Las pruebas usan `mongodb-memory-server`, que descarga un MongoDB temporal la pr
 | Método | Ruta | Descripción | Códigos |
 | --- | --- | --- | --- |
 | `GET` | `/health` | Verifica que la API esté viva | `200` |
-| `GET` | `/faculties` | Lista facultades **paginadas** (`?page=1&limit=10`) | `200`, `400` |
-| `GET` | `/faculties/:id` | Consulta una facultad con sus estudiantes | `200`, `400`, `404` |
-| `POST` | `/faculties` | Crea una facultad (puede incluir estudiantes) | `201`, `400` |
-| `PUT` | `/faculties/:id` | Actualiza una facultad y, si se envía, reemplaza sus estudiantes | `200`, `400`, `404` |
-| `DELETE` | `/faculties/:id` | Elimina una facultad y sus estudiantes embebidos | `204`, `400`, `404` |
-| `GET` | `/faculties/:id/students` | Lista **paginada** de estudiantes de una facultad | `200`, `400`, `404` |
-| `GET` | `/faculties/:id/students/:studentId` | Consulta un estudiante embebido | `200`, `400`, `404` |
-| `POST` | `/faculties/:id/students` | **Agrega 1 estudiante embebido** | `201`, `400`, `404` |
-| `PUT` | `/faculties/:id/students/:studentId` | Actualiza un estudiante embebido | `200`, `400`, `404` |
-| `DELETE` | `/faculties/:id/students/:studentId` | Elimina un estudiante embebido | `204`, `400`, `404` |
-| `POST` | `/courses/:id/students` | Alias del enunciado para agregar 1 estudiante embebido | `201`, `400`, `404` |
+| `GET` | `/facultades` | Lista facultades **paginadas** (`?page=1&limit=10`) | `200`, `400` |
+| `GET` | `/facultades/:id` | Consulta una facultad con sus estudiantes | `200`, `400`, `404` |
+| `POST` | `/facultades` | Crea una facultad (puede incluir estudiantes) | `201`, `400` |
+| `PUT` | `/facultades/:id` | Actualiza una facultad y, si se envía, reemplaza sus estudiantes | `200`, `400`, `404` |
+| `DELETE` | `/facultades/:id` | Elimina una facultad y sus estudiantes embebidos | `204`, `400`, `404` |
+| `GET` | `/facultades/:id/estudiantes` | Lista **paginada** de estudiantes de una facultad | `200`, `400`, `404` |
+| `GET` | `/facultades/:id/estudiantes/:estudianteId` | Consulta un estudiante embebido | `200`, `400`, `404` |
+| `POST` | `/facultades/:id/estudiantes` | **Agrega 1 estudiante embebido** | `201`, `400`, `404` |
+| `PUT` | `/facultades/:id/estudiantes/:estudianteId` | Actualiza un estudiante embebido | `200`, `400`, `404` |
+| `DELETE` | `/facultades/:id/estudiantes/:estudianteId` | Elimina un estudiante embebido | `204`, `400`, `404` |
+| `POST` | `/courses/:id/estudiantes` | Alias en español para agregar 1 estudiante embebido | `201`, `400`, `404` |
+| `POST` | `/courses/:id/students` | Alias de compatibilidad con el enunciado original | `201`, `400`, `404` |
 
 ### Paginación
 
-`GET /faculties` y `GET /faculties/:id/students` aceptan:
+`GET /facultades` y `GET /facultades/:id/estudiantes` aceptan:
 
 - `page`: número de página, por defecto `1`.
 - `limit`: registros por página, por defecto `10`, máximo `100`.
@@ -209,14 +210,14 @@ Los ejemplos son para Bash (en Windows se puede usar Git Bash). Para que las til
 ### Crear una facultad con un estudiante embebido
 
 ```bash
-curl -i -X POST http://localhost:3000/faculties \
+curl -i -X POST http://localhost:3000/facultades \
   -H 'Content-Type: application/json' \
   --data-binary @- <<'EOF'
 {
   "name": "  Facultad   de   Ingeniería  ",
   "code": " ing ",
   "dean": "  María   José   Peña ",
-  "students": [
+  "estudiantes": [
     {
       "name": "  Andrés   Ñúñez ",
       "document": " 10000001 ",
@@ -233,13 +234,13 @@ Respuesta esperada: `201 Created`, con los textos ya limpios (`Facultad de Ingen
 ### Listar facultades con paginación
 
 ```bash
-curl -i "http://localhost:3000/faculties?page=1&limit=2"
+curl -i "http://localhost:3000/facultades?page=1&limit=2"
 ```
 
 Segunda página:
 
 ```bash
-curl -i "http://localhost:3000/faculties?page=2&limit=2"
+curl -i "http://localhost:3000/facultades?page=2&limit=2"
 ```
 
 ### Consultar una facultad
@@ -247,17 +248,17 @@ curl -i "http://localhost:3000/faculties?page=2&limit=2"
 Copia el `id` que devolvió el POST y guárdalo en una variable:
 
 ```bash
-FACULTY_ID='pega-aqui-el-id'
+FACULTAD_ID='pega-aqui-el-id'
 ```
 
 ```bash
-curl -i "http://localhost:3000/faculties/$FACULTY_ID"
+curl -i "http://localhost:3000/facultades/$FACULTAD_ID"
 ```
 
 ### Actualizar una facultad
 
 ```bash
-curl -i -X PUT "http://localhost:3000/faculties/$FACULTY_ID" \
+curl -i -X PUT "http://localhost:3000/facultades/$FACULTAD_ID" \
   -H 'Content-Type: application/json' \
   --data-binary @- <<'EOF'
 {
@@ -268,12 +269,12 @@ curl -i -X PUT "http://localhost:3000/faculties/$FACULTY_ID" \
 EOF
 ```
 
-Si se omite `students`, se conservan los estudiantes actuales. Si se envía `students`, se reemplaza toda la lista.
+Si se omite `estudiantes`, se conservan los estudiantes actuales. Si se envía `estudiantes`, se reemplaza toda la lista.
 
 ### Agregar 1 estudiante embebido (endpoint principal)
 
 ```bash
-curl -i -X POST "http://localhost:3000/faculties/$FACULTY_ID/students" \
+curl -i -X POST "http://localhost:3000/facultades/$FACULTAD_ID/estudiantes" \
   -H 'Content-Type: application/json' \
   --data-binary @- <<'EOF'
 {
@@ -290,8 +291,8 @@ Respuesta esperada: `201 Created` con el estudiante creado y su `id`:
 ```json
 {
   "message": "Estudiante agregado a la facultad.",
-  "facultyId": "6b0812141cdd1e822e0faa48",
-  "student": {
+  "facultadId": "6b0812141cdd1e822e0faa48",
+  "estudiante": {
     "name": "Carlos Andrés Pérez",
     "document": "10000009",
     "email": "carlos.perez@example.com",
@@ -301,10 +302,10 @@ Respuesta esperada: `201 Created` con el estudiante creado y su `id`:
 }
 ```
 
-El mismo endpoint del enunciado, como alias:
+Alias en español (y también se conserva el alias original `POST /courses/:id/students`):
 
 ```bash
-curl -i -X POST "http://localhost:3000/courses/$FACULTY_ID/students" \
+curl -i -X POST "http://localhost:3000/courses/$FACULTAD_ID/estudiantes" \
   -H 'Content-Type: application/json' \
   --data-binary @- <<'EOF'
 {
@@ -319,7 +320,7 @@ EOF
 ### Listar los estudiantes de una facultad (paginado)
 
 ```bash
-curl -i "http://localhost:3000/faculties/$FACULTY_ID/students?page=1&limit=2"
+curl -i "http://localhost:3000/facultades/$FACULTAD_ID/estudiantes?page=1&limit=2"
 ```
 
 ### Consultar un estudiante
@@ -327,17 +328,17 @@ curl -i "http://localhost:3000/faculties/$FACULTY_ID/students?page=1&limit=2"
 Copia el `id` del estudiante:
 
 ```bash
-STUDENT_ID='pega-aqui-el-id-del-estudiante'
+ESTUDIANTE_ID='pega-aqui-el-id-del-estudiante'
 ```
 
 ```bash
-curl -i "http://localhost:3000/faculties/$FACULTY_ID/students/$STUDENT_ID"
+curl -i "http://localhost:3000/facultades/$FACULTAD_ID/estudiantes/$ESTUDIANTE_ID"
 ```
 
 ### Actualizar un estudiante
 
 ```bash
-curl -i -X PUT "http://localhost:3000/faculties/$FACULTY_ID/students/$STUDENT_ID" \
+curl -i -X PUT "http://localhost:3000/facultades/$FACULTAD_ID/estudiantes/$ESTUDIANTE_ID" \
   -H 'Content-Type: application/json' \
   --data-binary @- <<'EOF'
 {
@@ -352,13 +353,13 @@ EOF
 ### Eliminar un estudiante
 
 ```bash
-curl -i -X DELETE "http://localhost:3000/faculties/$FACULTY_ID/students/$STUDENT_ID"
+curl -i -X DELETE "http://localhost:3000/facultades/$FACULTAD_ID/estudiantes/$ESTUDIANTE_ID"
 ```
 
 ### Eliminar una facultad
 
 ```bash
-curl -i -X DELETE "http://localhost:3000/faculties/$FACULTY_ID"
+curl -i -X DELETE "http://localhost:3000/facultades/$FACULTAD_ID"
 ```
 
 ### Probar las validaciones
@@ -366,7 +367,7 @@ curl -i -X DELETE "http://localhost:3000/faculties/$FACULTY_ID"
 Nombre vacío (responde `400`):
 
 ```bash
-curl -i -X POST http://localhost:3000/faculties \
+curl -i -X POST http://localhost:3000/facultades \
   -H 'Content-Type: application/json' \
   --data-binary @- <<'EOF'
 {"name":"   ","code":"VAC","dean":"Ana María Córdoba"}
@@ -376,7 +377,7 @@ EOF
 Nombre con números (responde `400`):
 
 ```bash
-curl -i -X POST http://localhost:3000/faculties \
+curl -i -X POST http://localhost:3000/facultades \
   -H 'Content-Type: application/json' \
   --data-binary @- <<'EOF'
 {"name":"Facultad 123","code":"NUM","dean":"Ana María Córdoba"}
@@ -386,7 +387,7 @@ EOF
 Código repetido (responde `400`):
 
 ```bash
-curl -i -X POST http://localhost:3000/faculties \
+curl -i -X POST http://localhost:3000/facultades \
   -H 'Content-Type: application/json' \
   --data-binary @- <<'EOF'
 {"name":"Otra Facultad","code":"ING","dean":"Otro Decano"}
@@ -396,7 +397,7 @@ EOF
 Correo repetido dentro de la misma facultad (responde `400`):
 
 ```bash
-curl -i -X POST "http://localhost:3000/faculties/$FACULTY_ID/students" \
+curl -i -X POST "http://localhost:3000/facultades/$FACULTAD_ID/estudiantes" \
   -H 'Content-Type: application/json' \
   --data-binary @- <<'EOF'
 {"name":"Otra Persona","document":"10000011","email":"ANDRES@EXAMPLE.COM","semester":3}
@@ -406,7 +407,7 @@ EOF
 Semestre fuera de rango (responde `400`):
 
 ```bash
-curl -i -X POST "http://localhost:3000/faculties/$FACULTY_ID/students" \
+curl -i -X POST "http://localhost:3000/facultades/$FACULTAD_ID/estudiantes" \
   -H 'Content-Type: application/json' \
   --data-binary @- <<'EOF'
 {"name":"Persona Nueva","document":"10000012","email":"persona.nueva@example.com","semester":13}
@@ -416,7 +417,7 @@ EOF
 ### Ver los datos directamente en MongoDB
 
 ```bash
-docker exec ucp-mongo mongosh ucp_facultades --quiet --eval 'db.faculties.find().toArray()'
+docker exec ucp-mongo mongosh ucp_facultades --quiet --eval 'db.facultades.find().toArray()'
 ```
 
 ---
@@ -426,27 +427,27 @@ docker exec ucp-mongo mongosh ucp_facultades --quiet --eval 'db.faculties.find()
 ```text
 Estudiantes-Facultades/
 ├── src/
-│   ├── app.cjs                      # Configuración de Express y rutas
-│   ├── server.cjs                   # Arranque del servidor
-│   ├── db.cjs                       # Conexión a MongoDB
-│   ├── seed.cjs                     # Datos de ejemplo
+│   ├── app.js                      # Configuración de Express y rutas
+│   ├── server.js                   # Arranque del servidor
+│   ├── db.js                       # Conexión a MongoDB
+│   ├── seed.js                     # Datos de ejemplo
 │   ├── models/
-│   │   └── faculty.cjs              # Facultad + estudiantes embebidos
+│   │   └── facultad.js             # Facultad + estudiantes embebidos
 │   ├── routes/
-│   │   └── faculties.routes.cjs     # Rutas del CRUD
+│   │   └── facultades.routes.js    # Rutas del CRUD
 │   ├── controllers/
-│   │   ├── faculty.controller.cjs
-│   │   └── student.controller.cjs
+│   │   ├── facultad.controller.js
+│   │   └── estudiante.controller.js
 │   ├── middleware/
-│   │   └── error.cjs                # Manejo centralizado de errores
+│   │   └── error.js                # Manejo centralizado de errores
 │   └── utils/
-│       ├── text.cjs                 # trim, tildes, ñ y expresiones regulares
-│       ├── validation.cjs           # Las 3 validaciones
-│       ├── pagination.cjs           # page / limit
-│       ├── errors.cjs
-│       └── asyncHandler.cjs
+│       ├── text.js                 # trim, tildes, ñ y expresiones regulares
+│       ├── validation.js           # Las 3 validaciones
+│       ├── pagination.js           # page / limit
+│       ├── errors.js
+│       └── asyncHandler.js
 ├── test/
-│   └── api.test.cjs                 # 14 pruebas automatizadas
+│   └── api.test.js                 # 15 pruebas automatizadas
 ├── .env.example
 ├── .gitignore
 ├── package.json
@@ -457,7 +458,8 @@ Estudiantes-Facultades/
 
 ## 7. Notas
 
-- El endpoint solicitado `POST /courses/:ID/students` se implementó como alias exacto de `POST /faculties/:ID/students`, porque el modelo del proyecto usa **facultades** y no cursos.
+- Todos los archivos del proyecto usan la extensión `.js` y el sistema de módulos **CommonJS** (`require` / `module.exports`).
+- El endpoint `POST /courses/:ID/estudiantes` es un alias de `POST /facultades/:ID/estudiantes`. También se conserva `POST /courses/:ID/students` por compatibilidad con el enunciado original.
 - Los estudiantes se guardan dentro del documento de la facultad (relación 1:N con documentos embebidos).
-- `PUT /faculties/:id` actualiza los datos de la facultad; si se envía `students`, reemplaza la lista completa.
+- `PUT /facultades/:id` actualiza los datos de la facultad; si se envía `estudiantes`, reemplaza la lista completa.
 - Para borrar todo y empezar de nuevo: `npm run seed -- --reset`.

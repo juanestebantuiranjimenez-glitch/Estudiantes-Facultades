@@ -1,4 +1,4 @@
-const { ApiError } = require("./errors.cjs");
+const { ApiError } = require("./errors.js");
 
 const DEFAULT_PAGE = 1;
 const DEFAULT_LIMIT = 10;
@@ -18,7 +18,7 @@ function parsePositiveInteger(value, name) {
 
 /**
  * Lee page y limit de la query string.
- * Ejemplo: GET /faculties?page=2&limit=5
+ * Ejemplo: GET /facultades?page=2&limit=5
  */
 function parsePagination(query = {}) {
   const page = parsePositiveInteger(query.page, "page") ?? DEFAULT_PAGE;

@@ -1,7 +1,7 @@
 require("dotenv").config();
 
-const app = require("./app.cjs");
-const { connectDB, disconnectDB } = require("./db.cjs");
+const app = require("./app.js");
+const { connectDB, disconnectDB } = require("./db.js");
 
 const PORT = Number(process.env.PORT) || 3000;
 

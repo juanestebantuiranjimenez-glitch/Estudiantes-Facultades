@@ -1,4 +1,4 @@
-const { ApiError } = require("./errors.cjs");
+const { ApiError } = require("./errors.js");
 const {
   cleanText,
   cleanCode,
@@ -8,21 +8,21 @@ const {
   CODE_REGEX,
   EMAIL_REGEX,
   DOCUMENT_REGEX,
-} = require("./text.cjs");
+} = require("./text.js");
 
-function assertObject(body) {
+function asegurarObjeto(body) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     throw new ApiError(400, "El cuerpo de la petición debe ser un objeto JSON.");
   }
 }
 
-function throwIfErrors(errors) {
+function lanzarSiHayErrores(errors) {
   if (errors.length > 0) {
     throw new ApiError(400, "Datos inválidos.", errors);
   }
 }
 
-function validateName(value, field, label, errors) {
+function validarNombre(value, field, label, errors) {
   if (value === undefined || value === null) {
     errors.push(`${field} es obligatorio.`);
     return "";
@@ -52,11 +52,11 @@ function validateName(value, field, label, errors) {
  * Valida y limpia los campos de una facultad.
  * No consulta la base de datos: solo revisa forma y contenido.
  */
-function validateFacultyFields(body) {
-  assertObject(body);
+function validarCamposFacultad(body) {
+  asegurarObjeto(body);
 
   const errors = [];
-  const name = validateName(body.name, "name", "El nombre", errors);
+  const name = validarNombre(body.name, "name", "El nombre", errors);
 
   let code = "";
   if (body.code === undefined || body.code === null) {
@@ -72,9 +72,9 @@ function validateFacultyFields(body) {
     }
   }
 
-  const dean = validateName(body.dean, "dean", "El nombre del decano", errors);
+  const dean = validarNombre(body.dean, "dean", "El nombre del decano", errors);
 
-  throwIfErrors(errors);
+  lanzarSiHayErrores(errors);
 
   return { name, code, dean };
 }
@@ -83,13 +83,13 @@ function validateFacultyFields(body) {
  * Valida y limpia un estudiante embebido.
  * index solo se usa para indicar la posición cuando se envía un arreglo.
  */
-function validateStudentFields(body, { index } = {}) {
-  assertObject(body);
+function validarCamposEstudiante(body, { index } = {}) {
+  asegurarObjeto(body);
 
-  const prefix = Number.isInteger(index) ? `students[${index}].` : "";
+  const prefix = Number.isInteger(index) ? `estudiantes[${index}].` : "";
   const errors = [];
 
-  const name = validateName(
+  const name = validarNombre(
     body.name,
     `${prefix}name`,
     "El nombre del estudiante",
@@ -134,7 +134,7 @@ function validateStudentFields(body, { index } = {}) {
     }
   }
 
-  throwIfErrors(errors);
+  lanzarSiHayErrores(errors);
 
   return { name, document, email, semester };
 }
@@ -143,45 +143,45 @@ function validateStudentFields(body, { index } = {}) {
  * Valida una lista completa de estudiantes y revisa que no haya
  * documentos ni correos repetidos dentro de la misma facultad.
  */
-function validateStudentsArray(students) {
-  if (students === undefined || students === null) return [];
-  if (!Array.isArray(students)) {
-    throw new ApiError(400, "students debe ser un arreglo.");
+function validarArregloEstudiantes(estudiantes) {
+  if (estudiantes === undefined || estudiantes === null) return [];
+  if (!Array.isArray(estudiantes)) {
+    throw new ApiError(400, "estudiantes debe ser un arreglo.");
   }
 
-  const cleaned = students.map((student, index) =>
-    validateStudentFields(student, { index }),
+  const cleaned = estudiantes.map((estudiante, index) =>
+    validarCamposEstudiante(estudiante, { index }),
   );
 
   const errors = [];
   const documents = new Map();
   const emails = new Map();
 
-  cleaned.forEach((student, index) => {
-    if (documents.has(student.document)) {
+  cleaned.forEach((estudiante, index) => {
+    if (documents.has(estudiante.document)) {
       errors.push(
-        `students[${index}].document está repetido (${student.document}) dentro de la facultad.`,
+        `estudiantes[${index}].document está repetido (${estudiante.document}) dentro de la facultad.`,
       );
     } else {
-      documents.set(student.document, index);
+      documents.set(estudiante.document, index);
     }
 
-    if (emails.has(student.email)) {
+    if (emails.has(estudiante.email)) {
       errors.push(
-        `students[${index}].email está repetido (${student.email}) dentro de la facultad.`,
+        `estudiantes[${index}].email está repetido (${estudiante.email}) dentro de la facultad.`,
       );
     } else {
-      emails.set(student.email, index);
+      emails.set(estudiante.email, index);
     }
   });
 
-  throwIfErrors(errors);
+  lanzarSiHayErrores(errors);
 
   return cleaned;
 }
 
 module.exports = {
-  validateFacultyFields,
-  validateStudentFields,
-  validateStudentsArray,
+  validarCamposFacultad,
+  validarCamposEstudiante,
+  validarArregloEstudiantes,
 };

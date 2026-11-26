@@ -1,4 +1,4 @@
-const { ApiError } = require("../utils/errors.cjs");
+const { ApiError } = require("../utils/errors.js");
 
 function notFound(req, res) {
   res.status(404).json({

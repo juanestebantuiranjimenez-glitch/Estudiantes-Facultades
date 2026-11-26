@@ -7,8 +7,8 @@ let mongod;
 let server;
 let baseUrl;
 
-let facultyId;
-let studentId;
+let facultadId;
+let estudianteId;
 
 async function api(method, path, body) {
   const options = { method, headers: {} };
@@ -38,8 +38,8 @@ before(async () => {
   process.env.MONGODB_URI = mongod.getUri();
   process.env.MONGODB_DB = "test_facultades";
 
-  const app = require("../src/app.cjs");
-  const { connectDB } = require("../src/db.cjs");
+  const app = require("../src/app.js");
+  const { connectDB } = require("../src/db.js");
 
   await connectDB(process.env.MONGODB_URI, process.env.MONGODB_DB);
   await mongoose.connection.db.dropDatabase();
@@ -55,12 +55,12 @@ after(async () => {
   await mongod.stop();
 });
 
-test("POST /faculties limpia espacios y acepta tildes y ñ", async () => {
-  const response = await api("POST", "/faculties", {
+test("POST /facultades limpia espacios y acepta tildes y ñ", async () => {
+  const response = await api("POST", "/facultades", {
     name: "  Facultad   de   Ingeniería  ",
     code: " ing ",
     dean: "  María   José   Peña ",
-    students: [
+    estudiantes: [
       {
         name: "  Andrés   Ñúñez ",
         document: " 10000001 ",
@@ -75,28 +75,28 @@ test("POST /faculties limpia espacios y acepta tildes y ñ", async () => {
   assert.equal(response.body.code, "ING");
   assert.equal(response.body.dean, "María José Peña");
   assert.ok(response.body.id);
-  assert.equal(response.body.students[0].name, "Andrés Ñúñez");
-  assert.equal(response.body.students[0].email, "andres@example.com");
-  assert.equal(response.body.students[0].semester, 5);
+  assert.equal(response.body.estudiantes[0].name, "Andrés Ñúñez");
+  assert.equal(response.body.estudiantes[0].email, "andres@example.com");
+  assert.equal(response.body.estudiantes[0].semester, 5);
 
-  facultyId = response.body.id;
-  studentId = response.body.students[0].id;
+  facultadId = response.body.id;
+  estudianteId = response.body.estudiantes[0].id;
 });
 
-test("GET /faculties pagina con page y limit", async () => {
-  await api("POST", "/faculties", {
+test("GET /facultades pagina con page y limit", async () => {
+  await api("POST", "/facultades", {
     name: "Facultad de Ciencias de la Educación",
     code: "EDU",
     dean: "José Ángel Muñoz",
   });
 
-  await api("POST", "/faculties", {
+  await api("POST", "/facultades", {
     name: "Facultad de Ciencias de la Salud",
     code: "SAL",
     dean: "Camila Ospina",
   });
 
-  const firstPage = await api("GET", "/faculties?page=1&limit=2");
+  const firstPage = await api("GET", "/facultades?page=1&limit=2");
 
   assert.equal(firstPage.status, 200);
   assert.equal(firstPage.body.data.length, 2);
@@ -107,7 +107,7 @@ test("GET /faculties pagina con page y limit", async () => {
   assert.equal(firstPage.body.pagination.hasNextPage, true);
   assert.equal(firstPage.body.pagination.hasPrevPage, false);
 
-  const secondPage = await api("GET", "/faculties?page=2&limit=2");
+  const secondPage = await api("GET", "/facultades?page=2&limit=2");
 
   assert.equal(secondPage.status, 200);
   assert.equal(secondPage.body.data.length, 1);
@@ -115,15 +115,15 @@ test("GET /faculties pagina con page y limit", async () => {
   assert.equal(secondPage.body.pagination.hasPrevPage, true);
 });
 
-test("GET /faculties rechaza una paginación inválida", async () => {
-  const response = await api("GET", "/faculties?page=0");
+test("GET /facultades rechaza una paginación inválida", async () => {
+  const response = await api("GET", "/facultades?page=0");
 
   assert.equal(response.status, 400);
   assert.match(response.body.message, /page/);
 });
 
-test("POST /faculties rechaza textos vacíos, nombres con números y código repetido", async () => {
-  const emptyName = await api("POST", "/faculties", {
+test("POST /facultades rechaza textos vacíos, nombres con números y código repetido", async () => {
+  const emptyName = await api("POST", "/facultades", {
     name: "   ",
     code: "VAC",
     dean: "Ana María Córdoba",
@@ -131,7 +131,7 @@ test("POST /faculties rechaza textos vacíos, nombres con números y código rep
   assert.equal(emptyName.status, 400);
   assert.ok(emptyName.body.errors.some((error) => error.includes("name")));
 
-  const invalidName = await api("POST", "/faculties", {
+  const invalidName = await api("POST", "/facultades", {
     name: "Facultad 123",
     code: "NUM",
     dean: "Ana María Córdoba",
@@ -139,7 +139,7 @@ test("POST /faculties rechaza textos vacíos, nombres con números y código rep
   assert.equal(invalidName.status, 400);
   assert.ok(invalidName.body.errors.some((error) => error.includes("name")));
 
-  const repeatedCode = await api("POST", "/faculties", {
+  const repeatedCode = await api("POST", "/facultades", {
     name: "Otra Facultad",
     code: "ing",
     dean: "Otro Decano",
@@ -148,8 +148,8 @@ test("POST /faculties rechaza textos vacíos, nombres con números y código rep
   assert.match(repeatedCode.body.message, /ING/);
 });
 
-test("POST /faculties/:id/students agrega un estudiante embebido", async () => {
-  const response = await api("POST", `/faculties/${facultyId}/students`, {
+test("POST /facultades/:id/estudiantes agrega un estudiante embebido", async () => {
+  const response = await api("POST", `/facultades/${facultadId}/estudiantes`, {
     name: "  Carlos   Andrés   Pérez ",
     document: "10000009",
     email: " Carlos.Perez@Example.com ",
@@ -157,15 +157,15 @@ test("POST /faculties/:id/students agrega un estudiante embebido", async () => {
   });
 
   assert.equal(response.status, 201);
-  assert.equal(response.body.facultyId, facultyId);
-  assert.equal(response.body.student.name, "Carlos Andrés Pérez");
-  assert.equal(response.body.student.email, "carlos.perez@example.com");
-  assert.equal(response.body.student.document, "10000009");
-  assert.ok(response.body.student.id);
+  assert.equal(response.body.facultadId, facultadId);
+  assert.equal(response.body.estudiante.name, "Carlos Andrés Pérez");
+  assert.equal(response.body.estudiante.email, "carlos.perez@example.com");
+  assert.equal(response.body.estudiante.document, "10000009");
+  assert.ok(response.body.estudiante.id);
 });
 
-test("POST /courses/:id/students funciona como alias", async () => {
-  const response = await api("POST", `/courses/${facultyId}/students`, {
+test("POST /courses/:id/estudiantes funciona como alias", async () => {
+  const response = await api("POST", `/courses/${facultadId}/estudiantes`, {
     name: "  Laura   Sofía   Ñustes ",
     document: "10000010",
     email: "laura.nustes@example.com",
@@ -173,11 +173,29 @@ test("POST /courses/:id/students funciona como alias", async () => {
   });
 
   assert.equal(response.status, 201);
-  assert.equal(response.body.student.name, "Laura Sofía Ñustes");
+  assert.equal(response.body.estudiante.name, "Laura Sofía Ñustes");
 });
 
-test("POST /faculties/:id/students rechaza correo repetido y semestre fuera de rango", async () => {
-  const repeatedEmail = await api("POST", `/faculties/${facultyId}/students`, {
+test("POST /courses/:id/students se conserva por compatibilidad", async () => {
+  const response = await api("POST", `/courses/${facultadId}/students`, {
+    name: "Diego Alejandro Ñáñez",
+    document: "10000014",
+    email: "diego.nanez@example.com",
+    semester: 1,
+  });
+
+  assert.equal(response.status, 201);
+  assert.equal(response.body.estudiante.name, "Diego Alejandro Ñáñez");
+
+  const deleted = await api(
+    "DELETE",
+    `/facultades/${facultadId}/estudiantes/${response.body.estudiante.id}`,
+  );
+  assert.equal(deleted.status, 204);
+});
+
+test("POST /facultades/:id/estudiantes rechaza correo repetido y semestre fuera de rango", async () => {
+  const repeatedEmail = await api("POST", `/facultades/${facultadId}/estudiantes`, {
     name: "Otra Persona",
     document: "10000011",
     email: "ANDRES@EXAMPLE.COM",
@@ -186,7 +204,7 @@ test("POST /faculties/:id/students rechaza correo repetido y semestre fuera de r
   assert.equal(repeatedEmail.status, 400);
   assert.match(repeatedEmail.body.message, /correo/);
 
-  const invalidSemester = await api("POST", `/faculties/${facultyId}/students`, {
+  const invalidSemester = await api("POST", `/facultades/${facultadId}/estudiantes`, {
     name: "Persona Nueva",
     document: "10000012",
     email: "persona.nueva@example.com",
@@ -197,7 +215,7 @@ test("POST /faculties/:id/students rechaza correo repetido y semestre fuera de r
     invalidSemester.body.errors.some((error) => error.includes("semester")),
   );
 
-  const invalidName = await api("POST", `/faculties/${facultyId}/students`, {
+  const invalidName = await api("POST", `/facultades/${facultadId}/estudiantes`, {
     name: "Persona 123",
     document: "10000013",
     email: "persona.123@example.com",
@@ -206,8 +224,8 @@ test("POST /faculties/:id/students rechaza correo repetido y semestre fuera de r
   assert.equal(invalidName.status, 400);
 });
 
-test("GET /faculties/:id/students pagina los estudiantes embebidos", async () => {
-  const response = await api("GET", `/faculties/${facultyId}/students?page=1&limit=2`);
+test("GET /facultades/:id/estudiantes pagina los estudiantes embebidos", async () => {
+  const response = await api("GET", `/facultades/${facultadId}/estudiantes?page=1&limit=2`);
 
   assert.equal(response.status, 200);
   assert.equal(response.body.data.length, 2);
@@ -216,14 +234,14 @@ test("GET /faculties/:id/students pagina los estudiantes embebidos", async () =>
   assert.equal(response.body.pagination.hasNextPage, true);
 });
 
-test("GET y PUT /faculties/:id/students/:studentId consultan y actualizan", async () => {
-  const found = await api("GET", `/faculties/${facultyId}/students/${studentId}`);
+test("GET y PUT /facultades/:id/estudiantes/:estudianteId consultan y actualizan", async () => {
+  const found = await api("GET", `/facultades/${facultadId}/estudiantes/${estudianteId}`);
   assert.equal(found.status, 200);
-  assert.equal(found.body.id, studentId);
+  assert.equal(found.body.id, estudianteId);
 
   const updated = await api(
     "PUT",
-    `/faculties/${facultyId}/students/${studentId}`,
+    `/facultades/${facultadId}/estudiantes/${estudianteId}`,
     {
       name: "  Andrés   Ñúñez   Actualizado ",
       document: "10000001",
@@ -238,19 +256,19 @@ test("GET y PUT /faculties/:id/students/:studentId consultan y actualizan", asyn
   assert.equal(updated.body.semester, 6);
 });
 
-test("DELETE /faculties/:id/students/:studentId elimina el estudiante", async () => {
+test("DELETE /facultades/:id/estudiantes/:estudianteId elimina el estudiante", async () => {
   const deleted = await api(
     "DELETE",
-    `/faculties/${facultyId}/students/${studentId}`,
+    `/facultades/${facultadId}/estudiantes/${estudianteId}`,
   );
   assert.equal(deleted.status, 204);
 
-  const found = await api("GET", `/faculties/${facultyId}/students/${studentId}`);
+  const found = await api("GET", `/facultades/${facultadId}/estudiantes/${estudianteId}`);
   assert.equal(found.status, 404);
 });
 
-test("PUT /faculties/:id actualiza la facultad y conserva sus estudiantes", async () => {
-  const response = await api("PUT", `/faculties/${facultyId}`, {
+test("PUT /facultades/:id actualiza la facultad y conserva sus estudiantes", async () => {
+  const response = await api("PUT", `/facultades/${facultadId}`, {
     name: "  Facultad   de   Ingeniería   y   Tecnología ",
     code: " ing ",
     dean: "  María   José   Peña   Ruiz ",
@@ -260,23 +278,23 @@ test("PUT /faculties/:id actualiza la facultad y conserva sus estudiantes", asyn
   assert.equal(response.body.name, "Facultad de Ingeniería y Tecnología");
   assert.equal(response.body.code, "ING");
   assert.equal(response.body.dean, "María José Peña Ruiz");
-  assert.equal(response.body.students.length, 2);
+  assert.equal(response.body.estudiantes.length, 2);
 });
 
-test("DELETE /faculties/:id elimina la facultad", async () => {
-  const deleted = await api("DELETE", `/faculties/${facultyId}`);
+test("DELETE /facultades/:id elimina la facultad", async () => {
+  const deleted = await api("DELETE", `/facultades/${facultadId}`);
   assert.equal(deleted.status, 204);
 
-  const found = await api("GET", `/faculties/${facultyId}`);
+  const found = await api("GET", `/facultades/${facultadId}`);
   assert.equal(found.status, 404);
 });
 
-test("GET /faculties/:id devuelve 404 si no existe", async () => {
-  const response = await api("GET", "/faculties/507f1f77bcf86cd799439011");
+test("GET /facultades/:id devuelve 404 si no existe", async () => {
+  const response = await api("GET", "/facultades/507f1f77bcf86cd799439011");
   assert.equal(response.status, 404);
 });
 
-test("GET /faculties/:id devuelve 400 si el id no es válido", async () => {
-  const response = await api("GET", "/faculties/no-es-un-id");
+test("GET /facultades/:id devuelve 400 si el id no es válido", async () => {
+  const response = await api("GET", "/facultades/no-es-un-id");
   assert.equal(response.status, 400);
 });

@@ -2,12 +2,12 @@
   "name": "estudiantes-facultades-api",
   "version": "1.0.0",
   "description": "API REST de facultades con estudiantes embebidos (relación 1:N), MongoDB, Express y paginación.",
-  "main": "src/server.cjs",
+  "main": "src/server.js",
   "scripts": {
-    "start": "node src/server.cjs",
-    "dev": "node --watch src/server.cjs",
-    "seed": "node src/seed.cjs",
-    "test": "node --test test/*.test.cjs"
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node src/seed.js",
+    "test": "node --test test/*.test.js"
   },
   "keywords": [
     "node",
